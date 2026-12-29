@@ -539,8 +539,9 @@ for(const[id,t]of seen)if(!ids.has(id)){seen.delete(id);if(!struck.has(id)&&unit
 // ——— заставка, головне меню та кнопка повернення ———
 {intro.innerHTML='<div class="scr"><div class="radar"><i style="left:58px;top:50px"></i><i style="left:130px;top:112px;animation-delay:.7s"></i></div><h1>Ukraine Air Defence</h1><div class="sub">Завантаження карти…</div><div class="bar"></div></div>';
 let shown=false;const menuScr=()=>{if(shown)return;shown=true;
-intro.innerHTML='<div class="scr"><h1>Ukraine Air Defence</h1><div class="sub">Оберіть, кого атакуємо</div>'+[['ua','🇺🇦','Україна','Області та прифронтові зони'],['us','🇺🇸','США','Штати, уся зброя за типами'],['ru','🇷🇺','Росія','Українські дрони та ракети']].map(([k,f,n,s],i)=>`<button class="go" data-c="${k}" style="animation-delay:${.1+i*.1}s"><span>${f}</span><div>${n}<small>${s}</small></div></button>`).join('')+'<div class="dis"><b>⚠️ Дисклеймер</b><p>Це вигадана гра, а не радар і не джерело інформації про загрози.</p><p>Усі цілі, маршрути та наслідки придумані грою або гравцем.</p><p>Під час справжньої тривоги зважайте на офіційне оповіщення та йдіть в укриття.</p></div></div>';
-for(const b of intro.querySelectorAll('.go'))b.onclick=e=>{e.stopPropagation();setCountry(b.dataset.c);intro.remove();fit();menu=null;panel()}};
+intro.innerHTML='<div class="scr"><h1>Ukraine Air Defence</h1><div class="sub">Оберіть, кого атакуємо</div>'+[['ua','🇺🇦','Україна','Області та прифронтові зони'],['us','🇺🇸','США','Штати, уся зброя за типами'],['ru','🇷🇺','Росія','Українські дрони та ракети']].map(([k,f,n,s],i)=>`<button class="go" data-c="${k}" style="animation-delay:${.1+i*.1}s"><span>${f}</span><div>${n}<small>${s}</small></div></button>`).join('')+'<button class="go ob"><span>🛡</span><div>Оборона<small>Кампанія та пісочниця</small></div></button><div class="dis"><b>⚠️ Дисклеймер</b><p>Це вигадана гра, а не радар і не джерело інформації про загрози.</p><p>Усі цілі, маршрути та наслідки придумані грою або гравцем.</p><p>Під час справжньої тривоги зважайте на офіційне оповіщення та йдіть в укриття.</p></div></div>';
+for(const b of intro.querySelectorAll('.go'))b.onclick=e=>{e.stopPropagation();setCountry(b.dataset.c);intro.remove();fit();menu=null;panel()};
+intro.querySelector('.ob').onclick=e=>{e.stopPropagation();location.href='oborona.html'}};
 setTimeout(menuScr,2700);intro.onclick=menuScr;
 const m=document.createElement('button');m.textContent='⌂';m.setAttribute('aria-label','Головне меню');$('z').append(m);let armed=0;
 m.onclick=e=>{e.stopPropagation();if(Date.now()-armed<3000)return location.reload();armed=Date.now();m.textContent='✓?';m.style.background='#c62f2f';setTimeout(()=>{m.textContent='⌂';m.style.background=''},3000)}}
@@ -757,7 +758,6 @@ const u0=under;under=()=>{u0();const u=1/V.k,n=performance.now();for(const t of 
 </html>
 
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@5.6.0/dist/maplibre-gl.css">
-<script src="https://cdn.jsdelivr.net/npm/maplibre-gl@5.6.0/dist/maplibre-gl.js"></script>
 <style>
 #cf,#st{display:none!important}
 #rad{position:fixed;z-index:25;left:8px;right:8px;bottom:calc(72px + env(safe-area-inset-bottom,0px));display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:8px;background:#181414f2;border:1px solid #fff2;border-radius:16px;max-width:480px;margin:auto}
@@ -790,58 +790,124 @@ const curve=t=>{const P=[t.pos,...t.route],Q=[P[0]];for(let i=1;i<P.length;i++){
   if(L>8){const n=L>60?3:2;for(let j=1;j<n;j++){const o=(j%2?1:-1)*(.4+Math.random()*.6)*Math.min(L*.07,10)*(Math.random()<.5?-1:1),u=j/n;Q.push([a[0]+(b[0]-a[0])*u-(b[1]-a[1])/L*o,a[1]+(b[1]-a[1])*u+(b[0]-a[0])/L*o])}}Q.push(b)}
  const R=smooth(Q);if(!t.loop&&jets.includes(t.type)&&R.length>12&&Math.random()<.35){const i=R.length>>1;R.splice(i+1,0,...circle(R[i]))}t.loop=true;return R};
 const st0=step;step=dt=>{for(const t of list)if(t.route.length&&t.route!==t.cr&&!t.hold&&!straight.test(t.type)){t.route=t.cr=curve(t);t.mv=true}st0(dt)}}
-// 3D-камера
-{const el=document.createElement('div');el.id='f3';el.innerHTML='<div id="f3m"></div><div id="f3c"></div><svg id="f3d" viewBox="0 0 120 60"><path d="M55 16h10l5 16 46 10v5L64 44h-8L4 47v-5l46-10z"/><path d="M4 30h5v20H4zM111 30h5v20h-5z"/><circle cx="60" cy="38" r="6" fill="#ffb347"/></svg><div class="hud"><div id="f3h"></div><button id="f3x">Вийти</button></div><div class="bar"><select id="f3s" aria-label="Курс на місто"></select><button id="f3o">Кружляти</button><button id="f3a">Автопілот</button><button id="f3t">Тепловізор</button><button id="f3p">Швидше</button><button id="f3n">Повільніше</button></div><div id="f3j"><div id="f3k"></div></div><div id="f3e"></div>';document.body.append(el);
-const q=id=>document.getElementById(id),EX=1.3,wrap=a=>Math.atan2(Math.sin(a),Math.cos(a));
+</script>
+<script>
+// 3D на CesiumJS: глобус, рельєф, політ за дроном
+{const V='https://cdn.jsdelivr.net/npm/cesium@1.146.0/Build/Cesium/';
+const css=document.createElement('style');css.textContent=`#f3m .cesium-widget,#f3m .cesium-widget canvas{width:100%;height:100%}#f3m .cesium-widget-credits{font-size:9px!important}#f3.globe :is(#f3c,#f3j,.fly){display:none!important}#f3:not(.globe) .gl{display:none}#f3 .bar{max-height:62%;overflow:auto}#f3:fullscreen{width:100%;height:100%}`;document.head.append(css);
+const el=document.createElement('div');el.id='f3';el.innerHTML='<div id="f3m"></div><div id="f3c"></div><div class="hud"><div id="f3h"></div><button id="f3x">Вийти</button></div><div class="bar"><select id="f3s" class="fly" aria-label="Курс на місто"></select><button id="f3v" class="fly">Камера</button><button id="f3o" class="fly">Кружляти</button><button id="f3a" class="fly">Автопілот</button><button id="f3t" class="fly">Тепловізор</button><button id="f3p" class="fly">Швидше</button><button id="f3n" class="fly">Повільніше</button><select id="f3g" class="gl" aria-label="Країна"></select><button id="f3f">На весь екран</button><button id="f3k2">Токен ion</button></div><div id="f3j"><div id="f3k"></div></div><div id="f3e"></div>';document.body.append(el);
+const q=id=>document.getElementById(id),wrap=a=>Math.atan2(Math.sin(a),Math.cos(a)),DR=['sha','rea','ban','fp1','lyu','g4','g5','pal','uav'],JET=['rea','g4','g5','pal'];
 const ll=p=>[22.14+(p[0]-95)/58.6,52.37-(p[1]-96)/88.2],xy=a=>P(a[0],a[1]);
-let map,ready=false,F=null,jx=0,jy=0,last=0,speed='60',thermal=false;
 const move=(a,brg,m)=>[a[0]+Math.sin(brg)*m/(111320*Math.cos(a[1]*Math.PI/180)),a[1]+Math.cos(brg)*m/111320];
 const sim=v=>{$('sp').value=v;$('sp').dispatchEvent(new Event('change',{bubbles:true}))};
-function make(c){map=new maplibregl.Map({container:'f3m',interactive:false,attributionControl:false,maxPitch:85,centerClampedToGround:false,center:c,zoom:12,style:{version:8,
- sources:{sat:{type:'raster',tiles:['https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'],tileSize:256,maxzoom:18,attribution:'Imagery © Esri, Maxar, Earthstar Geographics'},
- dem:{type:'raster-dem',tiles:['https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png'],encoding:'terrarium',tileSize:256,maxzoom:14,attribution:'Terrain Tiles'}},
- layers:[{id:'sat',type:'raster',source:'sat'}],terrain:{source:'dem',exaggeration:EX},sky:{'sky-color':'#7fb2e5','horizon-color':'#dfe9f3','fog-color':'#dfe9f3'}}});
- map.addControl(new maplibregl.AttributionControl({compact:true}),'bottom-left');map.on('load',()=>ready=true)}
-const look=()=>q('f3m').style.setProperty('--f',thermal?'grayscale(1) contrast(1.35)':document.body.classList.contains('night')?'brightness(.55) saturate(.7)':'none');
+const ION='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJub25jZSI6ImtJR0ctODNubEV4TGpKak0iLCJqdGkiOiJhYWRkOGY2OC1iNzQyLTRkMzAtYWM4MS01ODVhZmU4YTZhZGUiLCJpZCI6NTc3NjA3LCJzdWIiOiJTaW11bGF0b3JUcml2b2ciLCJpc3MiOiJodHRwczovL2FwaS5jZXNpdW0uY29tIiwiYXVkIjoiVW50aXRsZWQiLCJpYXQiOjE3OTg1Nzc1Njh9.CMgYvK_f53eN1WQCkzjGcROdjyChPUIdkqYQ-k_pWCg';
+const token=()=>{try{return localStorage.ionToken||ION}catch(e){return ION}};
+let v,C3,boot,F=null,jx=0,jy=0,last=0,speed='60',thermal=false,cam={yaw:0,pitch:-.22,range:22},mode=0,model=null,kind='',spin=0,fire=null;
+const lib=()=>window.Cesium?Promise.resolve():new Promise((ok,no)=>{window.CESIUM_BASE_URL=V;const l=document.createElement('link');l.rel='stylesheet';l.href=V+'Widgets/widgets.css';document.head.append(l);const s=document.createElement('script');s.src=V+'Cesium.js';s.onload=ok;s.onerror=()=>{s.remove();no(Error('CesiumJS не завантажився'))};document.head.append(s)});
+let safe=0,why='';
+async function make(){await lib();C3=Cesium;const key=safe<2?token():'';if(key)C3.Ion.defaultAccessToken=key;
+ v=new C3.Viewer('f3m',{showRenderLoopErrors:false,skyBox:false,baseLayer:false,animation:false,timeline:false,baseLayerPicker:false,geocoder:false,homeButton:false,sceneModePicker:false,navigationHelpButton:false,fullscreenButton:false,infoBox:false,selectionIndicator:false});
+ const esri=()=>new C3.UrlTemplateImageryProvider({url:'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',maximumLevel:19,credit:'Imagery © Esri, Maxar, Earthstar Geographics'});
+ let img,ter,note='';const bad=[],say_=(n,e)=>bad.push(n+': '+String(e?.message||e?.statusCode||JSON.stringify(e)).slice(0,70));
+ if(key)try{img=await C3.createWorldImageryAsync();ter=await C3.createWorldTerrainAsync({requestWaterMask:!safe,requestVertexNormals:!safe})}catch(e){note='Токен ion не прийнято';say_('ion',e)}
+ if(!ter){img=esri();try{ter=await C3.ArcGISTiledElevationTerrainProvider.fromUrl('https://elevation3d.arcgis.com/arcgis/rest/services/WorldElevation3D/Terrain3D/ImageServer')}catch(e){say_('Esri',e)}}
+ if(!ter)try{await tile(0,0,0);ter=new C3.CustomHeightmapTerrainProvider({width:65,height:65,tilingScheme:new C3.WebMercatorTilingScheme(),callback:(x,y,z)=>tile(x,y,z).catch(()=>new Float32Array(4225))});note='Рельєф із запасного джерела ('+bad.join('; ')+')'}
+ catch(e){say_('AWS',e);note='Рельєф недоступний ('+location.protocol+'//'+location.host+') '+bad.join('; ')}
+ v.imageryLayers.addImageryProvider(img);if(ter)v.terrainProvider=ter;
+ const s=v.scene;if(s.moon)s.moon.show=false;s.globe.depthTestAgainstTerrain=true;s.globe.showWaterEffect=!safe;s.renderError.addEventListener(recover);s.fog.enabled=true;s.postProcessStages.fxaa.enabled=!safe;v.resolutionScale=Math.min(devicePixelRatio,1.5)/devicePixelRatio;v.useBrowserRecommendedResolution=false;
+ const k=s.screenSpaceCameraController,E=C3.CameraEventType;k.zoomEventTypes=[E.WHEEL,E.PINCH];k.tiltEventTypes=[E.MIDDLE_DRAG,E.RIGHT_DRAG,E.PINCH,{eventType:E.LEFT_DRAG,modifier:C3.KeyboardEventModifier.CTRL}];k.inertiaSpin=.93;k.inertiaZoom=.85;
+ if(key&&!note&&!safe)C3.createOsmBuildingsAsync().then(b=>s.primitives.add(b)).catch(()=>{});
+ v.note=safe?'Спрощений режим ('+why+')':note||(key?'Cesium World Terrain':'Без токена: супутник і рельєф Esri')}
+// якщо рендер впав: перезапуск у спрощеному режимі (без води й будівель, потім без ion)
+function recover(scene,e){why=String(e&&e.message||(typeof e=='object'?JSON.stringify(e):e)).slice(0,160);console.error('Cesium',e);
+ const globe=el.classList.contains('globe'),t=F&&!F.done?F.t:null;
+ setTimeout(()=>{try{v.destroy()}catch(x){}q('f3m').innerHTML='';v=model=fire=boot=null;kind='';if(F){F=null;sim(speed)}
+  if(++safe>2){q('f3h').textContent='3D не запускається: '+why;return}
+  if(globe)gb.onclick();else if(t&&list.includes(t))fly3d(t)},0)}
+// запасний рельєф: плитки Terrarium, висота = R*256 + G + B/256 - 32768
+async function tile(x,y,z){const n=Math.max(0,z-14),f=2**n,ox=(x%f)*256/f,oy=(y%f)*256/f;
+ const r=await fetch(`https://s3.amazonaws.com/elevation-tiles-prod/terrarium/${z-n}/${x>>n}/${y>>n}.png`);if(!r.ok)throw Error('HTTP '+r.status);
+ const b=await createImageBitmap(await r.blob()),c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(b,0,0);const d=g.getImageData(0,0,256,256).data,h=new Float32Array(4225);
+ for(let j=0;j<65;j++)for(let i=0;i<65;i++){const k=(Math.min(255,Math.floor(oy+j*4/f))*256+Math.min(255,Math.floor(ox+i*4/f)))*4;h[j*65+i]=d[k]*256+d[k+1]+d[k+2]/256-32768}return h}
+// 3D-модель: дельта-крило, фюзеляж, кілі, гвинт або реактивне сопло (ніс по +Z)
+function glb(jet){const M=[[.2,.21,.2],[.09,.09,.1],[.45,.46,.48],[1,.45,.08]],parts={body:[[],[],[],[]],prop:[[],[],[],[]]};
+ const tri=(g,m,a,b,c)=>parts[g][m].push(...a,...b,...c),quad=(g,m,a,b,c,d)=>{tri(g,m,a,b,c);tri(g,m,a,c,d)};
+ const lathe=(m,pr,y=0)=>{for(let i=0;i<pr.length-1;i++)for(let j=0;j<20;j++){const p=(n,k)=>{const a=k/20*6.2832,[z,r]=pr[n];return[Math.cos(a)*r,y+Math.sin(a)*r,z]};quad('body',m,p(i,j),p(i,j+1),p(i+1,j+1),p(i+1,j))}};
+ const slab=(g,m,pts,d)=>{const A=pts.map(p=>[p[0]+d[0],p[1]+d[1],p[2]+d[2]]),B=pts.map(p=>[p[0]-d[0],p[1]-d[1],p[2]-d[2]]);for(let i=1;i<pts.length-1;i++){tri(g,m,A[0],A[i],A[i+1]);tri(g,m,B[0],B[i+1],B[i])}pts.forEach((p,i)=>{const n=(i+1)%pts.length;quad(g,m,A[i],B[i],B[n],A[n])})};
+ lathe(0,[[-1.6,.1],[-1.35,.19],[-.4,.21],[.9,.2],[1.4,.17]]);lathe(1,[[1.4,.17],[1.65,.12],[1.82,.06],[1.9,0]]);
+ for(const n of[1,-1]){slab('body',0,[[.12*n,0,1.15],[1.25*n,0,-1.1],[1.25*n,0,-1.5],[.12*n,0,-1.25]],[0,.03,0]);
+  slab('body',1,[[1.26*n,-.28,-1],[1.26*n,.32,-1.3],[1.26*n,.32,-1.55],[1.26*n,-.28,-1.55]],[.018,0,0]);
+  slab('body',1,[[.45*n,.034,-1.12],[1.18*n,.034,-1.36],[1.18*n,.034,-1.43],[.45*n,.034,-1.2]],[0,.003,0])}
+ if(jet){lathe(2,[[-1.5,.1],[-1.3,.15],[-.55,.15],[-.4,.1]],.3);lathe(3,[[-1.72,0],[-1.55,.09],[-1.5,.09]],.3)}
+ else{lathe(2,[[-1.78,.03],[-1.72,.07],[-1.6,.11]]);for(const n of[1,-1])slab('prop',1,[[.04*n,0,0],[.2*n,.07*n,0],[.46*n,.03*n,0],[.45*n,-.03*n,0]],[0,0,.012])}
+ const bytes=[],views=[],acc=[],meshes=[],nodes=[];let off=0;
+ const add=(arr,min,max)=>{const u=new Uint8Array(new Float32Array(arr).buffer);views.push({buffer:0,byteOffset:off,byteLength:u.length});off+=u.length;bytes.push(...u);acc.push({bufferView:views.length-1,componentType:5126,count:arr.length/3,type:'VEC3',...(min&&{min,max})});return acc.length-1};
+ for(const g in parts){const prims=[];parts[g].forEach((p,m)=>{if(!p.length)return;const nr=[],mn=[1e9,1e9,1e9],mx=[-1e9,-1e9,-1e9];for(let i=0;i<p.length;i+=9){const a=[p[i+3]-p[i],p[i+4]-p[i+1],p[i+5]-p[i+2]],b=[p[i+6]-p[i],p[i+7]-p[i+1],p[i+8]-p[i+2]],n=[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],l=Math.hypot(...n);const u=l?n.map(x=>x/l):[0,1,0];nr.push(...u,...u,...u)}p.forEach((x,i)=>{mn[i%3]=Math.min(mn[i%3],Math.fround(x));mx[i%3]=Math.max(mx[i%3],Math.fround(x))});prims.push({attributes:{POSITION:add(p,mn,mx),NORMAL:add(nr)},material:m})});
+  if(prims.length){meshes.push({primitives:prims});nodes.push({name:g,mesh:meshes.length-1,...(g=='prop'&&{translation:[0,0,-1.8]})})}}
+ let s='';for(let i=0;i<bytes.length;i+=8192)s+=String.fromCharCode(...bytes.slice(i,i+8192));
+ return{asset:{version:'2.0'},scene:0,scenes:[{nodes:nodes.map((_,i)=>i)}],nodes,meshes,accessors:acc,bufferViews:views,buffers:[{byteLength:off,uri:'data:application/octet-stream;base64,'+btoa(s)}],materials:M.map((c,i)=>({doubleSided:true,pbrMetallicRoughness:{baseColorFactor:[...c,1],metallicFactor:i==2?.6:.15,roughnessFactor:.65},...(i==3&&{emissiveFactor:c})}))}}
+async function craft(jet){const k=jet?'j':'p';if(model&&kind==k){model.show=true;return}if(model)v.scene.primitives.remove(model);kind=k;model=v.scene.primitives.add(await C3.Model.fromGltfAsync({gltf:glb(jet),minimumPixelSize:90,maximumScale:60}))}
+const look=()=>q('f3m').style.filter=thermal?'grayscale(1) contrast(1.35)':document.body.classList.contains('night')?'brightness(.55) saturate(.7)':'none';
+async function show(globe){el.style.display='block';el.classList.toggle('globe',globe);q('f3e').style.display='none';q('f3h').textContent='Завантаження 3D…';
+ try{await(boot||=make())}catch(e){boot=null;q('f3h').textContent=e.message;return false}
+ v.useDefaultRenderLoop=true;v.resize();look();v.scene.screenSpaceCameraController.enableInputs=globe;if(model)model.show=false;if(fire){v.scene.primitives.remove(fire);fire=null}return true}
+const LANDS=[['Україна',31.2,48.6,1.6e6],['Польща',19.4,52,1.3e6],['Молдова',28.5,47.2,6e5],['Румунія',25,45.9,1.2e6],['Туреччина',35.2,39,2.2e6],['Німеччина',10.4,51.2,1.5e6],['Франція',2.5,46.6,1.8e6],['Велика Британія',-2.5,54,1.8e6],['Італія',12.6,42.5,1.8e6],['США',-98,39,7e6],['Китай',104,35,7e6],['Японія',138,37,2.8e6],['Єгипет',30,27,2e6],['Бразилія',-52,-11,6e6],['Австралія',134,-26,6e6],['Уся Земля',31,30,2e7]];
+q('f3g').innerHTML=LANDS.map((l,i)=>`<option value="${i}">${l[0]}</option>`).join('');
+const fly=(i,d=3)=>{const[,x,y,h]=LANDS[i];v.camera.flyTo({destination:C3.Cartesian3.fromDegrees(x,y,h),duration:d,easingFunction:C3.EasingFunction.CUBIC_IN_OUT})};
+q('f3g').onchange=e=>{if(v&&!F)fly(+e.target.value)};
+const gb=document.createElement('button');gb.textContent='🌍';gb.setAttribute('aria-label','3D-глобус');$('z').append(gb);
+gb.onclick=async()=>{F=null;if(await show(true)){fly(0,2);q('f3h').textContent=v.note}};
 window.fly3d=t=>{
- if(window.LAND||!window.maplibregl||!['sha','rea','ban','fp1','lyu','g4','g5','pal','uav'].includes(t.type))return false;
- el.style.display='block';q('f3e').style.display='none';
+ if(window.LAND||!DR.includes(t.type))return false;
  q('f3s').innerHTML='<option value="">Курс на…</option>'+C.map((c,i)=>[c.n,i]).sort((a,b)=>a[0].localeCompare(b[0],'uk')).map(([n,i])=>`<option value="${i}">${n}</option>`).join('');
- const pos=ll(t.pos);if(!map)make(pos);else map.resize();
- speed=$('sp').value;sim('1');look();
- F={t,pos,brg:(t.a||0)+Math.PI/2,alt:null,manual:false,dest:null,down:stat.down};jx=jy=0;last=performance.now();requestAnimationFrame(tick);return true};
+ speed=$('sp').value;sim('1');jx=jy=0;
+ const f=F={t,pos:ll(t.pos),brg:(t.a||0)+Math.PI/2,alt:null,manual:false,dest:null,down:stat.down,t0:0};
+ show(false).then(async ok=>{if(!ok||F!==f)return;await craft(JET.includes(t.type));if(F!==f)return;last=f.t0=performance.now();requestAnimationFrame(tick)});return true};
 function auto(route){F.manual=false;F.t.hold=false;if(route){F.t.route=route;F.t.loop=true}}
 function manual(){if(F.manual)return;F.manual=true;F.dest=F.t.route.at(-1)||F.dest;F.t.hold=true;F.t.route=[]}
-function tick(now){if(!F||F.done)return;const dt=Math.min(.05,(now-last)/1000);last=now;const t=F.t;
- if(!list.includes(t))return end(stat.down>F.down?'Дрон збито':'Приземлення');
- const g=ready?map.queryTerrainElevation(F.pos):null;
- if(F.alt===null&&g!==null)F.alt=g+600*EX;
- let dive=0;
- if(F.alt!==null){
-  if(F.manual){F.brg+=jx*1.1*dt;F.alt=Math.min(4000,F.alt-jy*180*dt);F.pos=move(F.pos,F.brg,(90+Math.max(0,jy)*90)*(t.sm||1)*dt);t.pos=xy(F.pos);t.a=F.brg-Math.PI/2;dive=Math.max(0,jy)}
-  else{F.pos=ll(t.pos);F.brg+=wrap((t.a||0)+Math.PI/2-F.brg)*Math.min(1,dt*2);
-   let left=0,a=t.pos;for(const b of t.route){left+=dist(a,b);a=b}
-   const h=t.route.length&&left<2?left/2:1;dive=1-h;F.alt+=((g??0)+(30+570*h)*EX-F.alt)*Math.min(1,dt*(h<1?3:.5))}}
- if(ready){const alt=F.alt??1000,cam=move(F.pos,F.brg,-350),to=move(F.pos,F.brg,700);
-  map.jumpTo(map.calculateCameraOptionsFromTo(new maplibregl.LngLat(...cam),alt+130,new maplibregl.LngLat(...to),alt-90-dive*500))}
- q('f3d').style.transform=`rotate(${(F.manual?jx:0)*25}deg)`;
- q('f3h').textContent=F.alt===null?'Зв’язок…':`${F.manual?'Ручне керування':'Автопілот'} · ${Math.max(0,Math.round((F.alt-(g??0))/EX))} м · ${Math.round(T[t.type][1]*(t.sm||1))} км/год`;
- if(F.manual&&g!==null&&F.alt<=g+8){list=list.filter(v=>v!==t);stat.hit++;return end('Приземлення',true)}
+function tick(now){const f=F;if(!f||f.done)return;const dt=Math.min(.05,(now-last)/1000);last=now;const t=f.t;
+ if(!list.includes(t))return end(stat.down>f.down?'Дрон збито':'Приземлення');
+ let g=v.scene.globe.getHeight(C3.Cartographic.fromDegrees(...f.pos));
+ if(f.alt===null&&(g!==undefined||now-f.t0>3000))f.alt=(g??150)+500;
+ if(f.alt!==null){let dive=0;
+  if(f.manual){f.brg+=jx*1.1*dt;f.alt=Math.min(4000,f.alt-jy*180*dt);f.pos=move(f.pos,f.brg,(90+Math.max(0,jy)*90)*(t.sm||1)*dt);t.pos=xy(f.pos);t.a=f.brg-Math.PI/2;dive=jy}
+  else{f.pos=ll(t.pos);f.brg+=wrap((t.a||0)+Math.PI/2-f.brg)*Math.min(1,dt*2);let left=0,a=t.pos;for(const b of t.route){left+=dist(a,b);a=b}
+   const h=t.route.length&&left<2?left/2:1;dive=(1-h)*.8;f.alt+=((g??150)+30+470*h-f.alt)*Math.min(1,dt*(h<1?3:.5))}
+  const p=C3.Cartesian3.fromDegrees(f.pos[0],f.pos[1],f.alt);f.p=p;
+  model.modelMatrix=C3.Transforms.headingPitchRollToFixedFrame(p,new C3.HeadingPitchRoll(f.brg-Math.PI/2,-dive*.5,(f.manual?jx:0)*.6));
+  spin+=dt*40;if(model.ready&&kind=='p'){const n=model.getNode('prop');if(n)n.matrix=C3.Matrix4.fromRotationTranslation(C3.Matrix3.fromRotationZ(spin),new C3.Cartesian3(0,0,-1.8))}
+  const [py,pi,ra]=mode==1?[0,-.05,8]:mode==2?[0,-1.2,600]:[cam.yaw,cam.pitch,cam.range];
+  v.camera.lookAt(p,new C3.HeadingPitchRange(f.brg+py,pi,ra));
+  q('f3h').textContent=`${f.manual?'Ручне керування':'Автопілот'}, ${Math.max(0,Math.round(f.alt-(g??0)))} м, ${Math.round(T[t.type][1]*(t.sm||1))} км/год`;
+  if(f.manual&&g!==undefined&&f.alt<=g+8){list=list.filter(x=>x!==t);stat.hit++;return end('Приземлення',true)}}
  requestAnimationFrame(tick)}
-function end(title,boomIt){F.done=true;const p=xy(F.pos),u=unit(p),near=C.reduce((a,b)=>dist(p,b.p)<dist(p,a.p)?b:a),km=Math.round(dist(p,near.p)*1.25);
- const where=u?[u.n,u.ob].filter((v,i,a)=>v&&a.indexOf(v)==i).join(', '):'за межами України';
- q('f3e').innerHTML=`<b style="font-size:20px">${title}</b><br>${where}<br>${km?km+' км від міста '+near.n:near.n}<br>${F.pos[1].toFixed(3)}, ${F.pos[0].toFixed(3)}<br><button id="f3nx">Наступний дрон</button><button id="f3ok">На карту</button>`;
- q('f3e').style.display='block';log.unshift(T[F.t.type][0]+': '+title.toLowerCase()+' — '+where);
+function burst(p){const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d'),g=x.createRadialGradient(32,32,0,32,32,32);g.addColorStop(0,'#fff');g.addColorStop(1,'#fff0');x.fillStyle=g;x.fillRect(0,0,64,64);
+ fire=v.scene.primitives.add(new C3.ParticleSystem({image:c,modelMatrix:C3.Transforms.eastNorthUpToFixedFrame(p),emitter:new C3.SphereEmitter(3),emissionRate:0,bursts:[new C3.ParticleBurst({time:0,minimum:250,maximum:300})],lifetime:3,loop:false,particleLife:2.5,minimumSpeed:3,maximumSpeed:25,imageSize:new C3.Cartesian2(14,14),sizeInMeters:true,startColor:C3.Color.ORANGE,endColor:C3.Color.DIMGRAY.withAlpha(0),endScale:3}));v.clock.shouldAnimate=true}
+function end(title,boomIt){const f=F;f.done=true;const p=xy(f.pos),u=unit(p),near=C.reduce((a,b)=>dist(p,b.p)<dist(p,a.p)?b:a),km=Math.round(dist(p,near.p)*1.25);
+ const where=u?[u.n,u.ob].filter((x,i,a)=>x&&a.indexOf(x)==i).join(', '):'за межами України';
+ if(f.p){model.show=false;burst(f.p)}
+ q('f3e').innerHTML=`<b style="font-size:20px">${title}</b><br>${where}<br>${km?km+' км від міста '+near.n:near.n}<br><button id="f3nx">Наступний дрон</button><button id="f3ok">На карту</button>`;
+ q('f3e').style.display='block';log.unshift(T[f.t.type][0]+': '+title.toLowerCase()+' — '+where);
  const done=()=>{close();if(boomIt)boom(p)};q('f3ok').onclick=done;
- q('f3nx').onclick=()=>{done();const n=list.find(v=>['sha','rea','ban','fp1','lyu','g4','g5','pal','uav'].includes(v.type));if(n)fly3d(n);else say('Інших дронів у небі немає')}}
-function close(){F=null;el.style.display='none';sim(speed)}
+ q('f3nx').onclick=()=>{done();const n=list.find(x=>DR.includes(x.type));if(n)fly3d(n);else say('Інших дронів у небі немає')}}
+function close(){const flew=F;F=null;el.style.display='none';if(document.fullscreenElement)document.exitFullscreen();if(v){v.camera.lookAtTransform(C3.Matrix4.IDENTITY);v.useDefaultRenderLoop=false}if(flew)sim(speed)}
 q('f3x').onclick=()=>{if(F&&!F.done&&F.manual){F.t.hold=false;F.t.route=F.dest?[F.dest]:[]}close()};
-q('f3s').onchange=e=>{const v=e.target.value;if(v!==''&&F&&!F.done)auto([[...C[v].p]]);e.target.value=''};
+q('f3s').onchange=e=>{const i=e.target.value;if(i!==''&&F&&!F.done)auto([[...C[i].p]]);e.target.value=''};
+q('f3v').onclick=()=>mode=(mode+1)%3;
 q('f3o').onclick=()=>{if(!F||F.done)return;const d=F.dest||F.t.route.at(-1),l=[...circle(F.t.pos),...circle(F.t.pos)];auto();F.t.route=F.t.cr=d?[...l,d]:l};
 q('f3a').onclick=()=>{if(F&&!F.done&&F.manual&&F.dest)auto([F.dest])};
 q('f3t').onclick=()=>{thermal=!thermal;look()};
 q('f3p').onclick=()=>{if(F)F.t.sm=Math.min(4,(F.t.sm||1)*1.5)};q('f3n').onclick=()=>{if(F)F.t.sm=Math.max(.5,(F.t.sm||1)/1.5)};
-q('f3m').onclick=e=>{if(!F||F.done||!ready||e.clientY<innerHeight*.35)return;const a=map.unproject([e.clientX,e.clientY]),p=xy([a.lng,a.lat]);if(dist(p,F.t.pos)<50)auto([p])};
+q('f3f').onclick=()=>{if(document.fullscreenElement)document.exitFullscreen();else el.requestFullscreen?.()};
+q('f3k2').onclick=()=>{const k=prompt('Токен Cesium ion (ion.cesium.com → Access Tokens)',token());if(k===null)return;try{localStorage.ionToken=k.trim()}catch(e){}alert('Збережено. Оновіть сторінку.')};
+// камера польоту: тягнути, щоб обертати; колесо або щипок, щоб наблизити
+const m=q('f3m'),pts=new Map();let moved=0;const zoom=k=>cam.range=Math.max(8,Math.min(2000,cam.range*k));
+m.addEventListener('pointerdown',e=>{if(!F)return;pts.set(e.pointerId,[e.clientX,e.clientY]);m.setPointerCapture(e.pointerId);moved=0});
+m.addEventListener('pointermove',e=>{const o=pts.get(e.pointerId);if(!F||!o)return;const n=[e.clientX,e.clientY],dx=n[0]-o[0],dy=n[1]-o[1];moved+=Math.abs(dx)+Math.abs(dy);
+ if(pts.size>1){const b=[...pts].find(([i])=>i!==e.pointerId)[1];zoom(Math.hypot(o[0]-b[0],o[1]-b[1])/Math.max(1,Math.hypot(n[0]-b[0],n[1]-b[1])))}else{mode=0;cam.yaw+=dx*.006;cam.pitch=Math.max(-1.5,Math.min(.1,cam.pitch-dy*.004))}pts.set(e.pointerId,n)});
+m.addEventListener('pointerup',e=>{pts.delete(e.pointerId);if(!F||F.done||moved>8||!v)return;const r=m.getBoundingClientRect(),ray=v.camera.getPickRay(new C3.Cartesian2(e.clientX-r.left,e.clientY-r.top)),h=v.scene.globe.pick(ray,v.scene);if(!h)return;const c=C3.Cartographic.fromCartesian(h),p=xy([C3.Math.toDegrees(c.longitude),C3.Math.toDegrees(c.latitude)]);if(dist(p,F.t.pos)<50)auto([p])});
+m.addEventListener('pointercancel',e=>pts.delete(e.pointerId));
+m.addEventListener('wheel',e=>{if(F){e.preventDefault();mode=0;zoom(Math.exp(e.deltaY*.001))}},{passive:false});
 const j=q('f3j'),set=(a,b)=>{jx=a;jy=b;q('f3k').style.transform=`translate(${a*45}px,${b*45}px)`};
 const jm=e=>{if(!j.hasPointerCapture(e.pointerId))return;const r=j.getBoundingClientRect();let a=(e.clientX-r.left-70)/55,b=(e.clientY-r.top-70)/55,l=Math.max(1,Math.hypot(a,b));set(a/l,b/l)};
 j.onpointerdown=e=>{if(F&&!F.done){manual();j.setPointerCapture(e.pointerId);jm(e)}};j.onpointermove=jm;j.onpointerup=j.onpointercancel=()=>set(0,0)}
